@@ -56,14 +56,16 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                <!-- Bloque interactivo 1 -->
+                <div onclick="switchView('levels')" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between cursor-pointer hover:border-indigo-300 hover:shadow-md transition">
                     <div>
                         <p class="text-sm text-slate-500 font-medium">Bloques de Teórica</p>
                         <h3 class="text-2xl font-bold text-slate-900">14 Lecciones</h3>
                     </div>
                     <div class="bg-indigo-50 text-indigo-600 p-3 rounded-xl text-xl">📚</div>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+                <!-- Bloque interactivo 2 -->
+                <div onclick="startTest(1)" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between cursor-pointer hover:border-emerald-300 hover:shadow-md transition">
                     <div>
                         <p class="text-sm text-slate-500 font-medium">Preguntas de Examen</p>
                         <h3 class="text-2xl font-bold text-slate-900">27 Reactivos PAU</h3>
@@ -108,38 +110,40 @@
         let currentQuestionIndex = 0;
         let activeQuestions = [];
 
-        // Las 14 lecciones completas extraídas de tu temario
+        // Las 14 lecciones completas
         const lecciones = [
-            { id: 1, bloque: "Bloque 1", titulo: "Newton vs. Maxwell: La crisis de la Física Clásica", teoria: "En este nivel inicial, exploramos el desmoronamiento de la física clásica al intentar explicar fenómenos como la radiación del cuerpo negro." },
-            { id: 2, bloque: "Bloque 1", titulo: "La síntesis de Planck y la cuantización", teoria: "En 1865, James Clerk Maxwell unificó el electromagnetismo, pero la catástrofe ultravioleta exigió la hipótesis de Planck: E = n·h·f." },
-            { id: 3, bloque: "Bloque 2", titulo: "La radiación térmica y el Cuerpo Negro", teoria: "Todos los cuerpos emiten energía en forma de radiación electromagnética dependiente de su temperatura absoluta T." },
-            { id: 4, bloque: "Bloque 2", titulo: "La catástrofe ultravioleta y Wien", teoria: "A finales del siglo XIX, los físicos intentaron aplicar la equipartición de energía clásica fallando estrepitativamente en altas frecuencias." },
-            { id: 5, bloque: "Bloque 3", titulo: "El enigma de Lenard y el efecto fotoeléctrico", teoria: "El efecto fotoeléctrico consiste en la emisión de electrones por un metal al incidir luz. La física clásica no lograba justificar la dependencia con la frecuencia." },
-            { id: 6, bloque: "Bloque 3", titulo: "La teoría corpuscular de Einstein", teoria: "En 1905, Albert Einstein explicó el efecto fotoeléctrico introduciendo los cuantos de luz (fotones) con energía h·f." },
-            { id: 7, bloque: "Bloque 3", titulo: "El balance energético y umbral fotoeléctrico", teoria: "La ecuación fundamental de Planck-Einstein: h·f = W_extr + E_c(máx). Análisis del trabajo de extracción y frecuencia umbral." },
-            { id: 8, bloque: "Bloque 4", titulo: "Espectros atómicos y modelo de Bohr", teoria: "Un espectro es la representación gráfica de las frecuencias emitidas o absorbidas por los átomos excitados." },
-            { id: 9, bloque: "Bloque 4", titulo: "El modelo planetario clásico vs. Bohr", teoria: "El modelo planetario clásico de Rutherford colapsaba por radiación síncrona; Bohr lo salvó postulando órbitas estacionarias cuantizadas." },
-            { id: 10, bloque: "Bloque 4", titulo: "Formulación de las órbitas y saltos cuánticos", teoria: "Mezclando ecuaciones mecánicas clásicas con el momento angular cuantizado m·v·r = n·h / (2·pi)." },
-            { id: 11, bloque: "Bloque 5", titulo: "Dualidad onda-corpúsculo: Hipótesis de De Broglie", teoria: "En 1924, el francés Louis de Broglie postuló que toda partícula material lleva asociada una onda de longitud lambda = h / (m·v)." },
-            { id: 12, bloque: "Bloque 5", titulo: "Justificación experimental y difracción", teoria: "La hipótesis de De Broglie permitió dar validez teórica a los experimentos de difracción de electrones en redes cristalinas." },
-            { id: 13, bloque: "Bloque 6", titulo: "El principio de incertidumbre de Heisenberg", teoria: "En 1927, Werner Heisenberg formuló la imposibilidad de medir simultáneamente posición y momento con precisión absoluta." },
-            { id: 14, bloque: "Bloque 6", titulo: "La incertidumbre en la energía y el tiempo", teoria: "La incertidumbre formulada como delta(x)·delta(p) >= h / (4·pi) y su repercusión filosófica en el determinismo físico." }
+            { id: 1, bloque: "Bloque 1", titulo: "Newton vs. Maxwell: La crisis de la Física Clásica", teoria: "En este nivel inicial, exploramos el desmoronamiento de la física clásica al intentar explicar fenómenos microscópicos." },
+            { id: 2, bloque: "Bloque 1", titulo: "La síntesis de Planck y la cuantización", teoria: "Introducción a la hipótesis revolucionaria de Max Planck: la energía se emite o absorbe en paquetes discretos (cuantos)." },
+            { id: 3, bloque: "Bloque 2", titulo: "La radiación térmica y el Cuerpo Negro", teoria: "Estudio de cómo los cuerpos emiten radiación electromagnética en función exclusiva de su temperatura absoluta T." },
+            { id: 4, bloque: "Bloque 2", titulo: "La catástrofe ultravioleta y Wien", teoria: "El fallo estrepitoso de la física de Rayleigh-Jeans al predecir energía infinita en frecuencias altas." },
+            { id: 5, bloque: "Bloque 3", titulo: "El enigma de Lenard y el efecto fotoeléctrico", teoria: "Emisión de electrones por metales iluminados. Incompatibilidad de los resultados con la teoría ondulatoria clásica." },
+            { id: 6, bloque: "Bloque 3", titulo: "La teoría corpuscular de Einstein", teoria: "Explicación del efecto fotoeléctrico mediante fotones con energía E = h·f propuestos por Einstein en 1905." },
+            { id: 7, bloque: "Bloque 3", titulo: "El balance energético y umbral fotoeléctrico", teoria: "Ecuación h·f = W_extr + E_c(máx). Análisis del trabajo de extracción y la frecuencia umbral." },
+            { id: 8, bloque: "Bloque 4", titulo: "Espectros atómicos y modelo de Bohr", teoria: "Análisis de líneas espectrales de emisión y absorción características de cada elemento químico." },
+            { id: 9, bloque: "Bloque 4", titulo: "El modelo planetario clásico vs. Bohr", teoria: "Superación del colapso del modelo de Rutherford mediante los postulados cuánticos de Bohr." },
+            { id: 10, bloque: "Bloque 4", titulo: "Formulación de las órbitas y saltos cuánticos", teoria: "Cuantización del momento angular orbital m·v·r = n·h / (2·pi) y cálculo de radios y energías." },
+            { id: 11, bloque: "Bloque 5", titulo: "Dualidad onda-corpúsculo: Hipótesis de De Broglie", teoria: "Asociación de una onda de longitud lambda = h / (p) a cualquier partícula material en movimiento." },
+            { id: 12, bloque: "Bloque 5", titulo: "Justificación experimental y difracción", teória: "Comprobación de la naturaleza ondulatoria de los electrones mediante experimentos de difracción en redes cristalinas." },
+            { id: 13, bloque: "Bloque 6", titulo: "El principio de incertidumbre de Heisenberg", teoria: "Imposibilidad fundamental de determinar simultáneamente posición y momento con precisión absoluta." },
+            { id: 14, bloque: "Bloque 6", titulo: "La incertidumbre en la energía y el tiempo", teoria: "Relación delta(E)·delta(t) >= h / (4·pi) y sus profundas implicaciones en la física moderna." }
         ];
 
-        // Las 27 preguntas de examen PAU estructuradas y rigurosas
+        // Banco completo de 27 preguntas estructuradas por los 14 niveles
         const bancoPreguntas = [
-            // Bloque 1 y 2
-            { id: "P1", nivel: 1, enunciado: "¿Qué gran contradicción experimental demostró el fracaso de la física clásica en relación al espectro de emisión?", opcion_a: "La interferencia en rendijas de Young", opcion_b: "La catástrofe ultravioleta en la radiación del cuerpo negro", opcion_c: "La constancia de la velocidad de la luz", opcion_d: "El desvío de partículas alfa", correcta: "B", explicacion: "La teoría clásica predecía una energía infinita emitida a frecuencias ultravioletas, lo que contradecía la realidad experimental." },
-            { id: "P2", nivel: 2, enunciado: "Si la temperatura absoluta de un cuerpo negro se duplica, la energía radiada total por unidad de tiempo...", opcion_a: "Se duplica linealmente", opcion_b: "Se multiplica por dieciséis (Ley de Stefan-Boltzmann)", opcion_c: "Permanece constante", opcion_d: "Se reduce a la mitad", correcta: "B", explicacion: "La potencia radiada por unidad de área es proporcional a T^4; al duplicar T, 2^4 = 16." },
-            // Bloque 3 (Efecto fotoeléctrico)
-            { id: "P5", nivel: 5, enunciado: "⚠️ Error típico PAU: Si iluminamos un metal con luz roja de gran intensidad pero frecuencia menor a la umbral...", opcion_a: "Se emiten electrones con mucha velocidad", opcion_b: "Se emiten electrones lentamente", opcion_c: "No se emite ningún electrón, por muy intensa que sea la luz", opcion_d: "Se funde la superficie metálica", correcta: "C", explicacion: "El efecto fotoeléctrico depende exclusivamente de que la frecuencia supere la umbral (f >= f0); la intensidad solo aporta más fotones, no fotones más energéticos." },
-            { id: "P6", nivel: 6, enunciado: "En el efecto fotoeléctrico, la energía cinética máxima de los fotoelectrones emitidos depende de:", opcion_a: "La intensidad del haz luminoso", opcion_b: "La frecuencia de la radiación incidente y el trabajo de extracción", opcion_c: "El ángulo de incidencia del fotón", opcion_d: "El tiempo transcurrido desde el encendido", correcta: "B", explicacion: "Según la ecuación de Einstein: E_k(max) = h·f - W_0." },
-            // Bloque 4 (Bohr)
-            { id: "P9", nivel: 9, enunciado: "En el modelo atómico de Bohr, el momento angular del electrón en las órbitas permitidas está...", opcion_a: "Cuantizado en múltiplos enteros de h / (2·pi)", opcion_b: "Totalmente libre y deslocalizado", opcion_c: "Inversamente relacionado con la masa del núcleo", opcion_d: "Igualado a cero en el estado fundamental", correcta: "A", explicacion: "Postulado fundamental de Bohr: m·v·r = n·(h / 2·pi)." },
-            // Bloque 5 (De Broglie)
-            { id: "P11", nivel: 11, enunciado: "Calcular la longitud de onda de De Broglie asociada a un electrón de masa 9.1e-31 kg que se mueve a 2e6 m/s (h = 6.63e-34 J·s).", opcion_a: "3.64e-10 m (0.36 nm)", opcion_b: "1.25e-8 m", opcion_c: "5.43e-12 m", opcion_d: "9.81e-15 m", correcta: "A", explicacion: "Aplicando lambda = h / (m·v) = (6.63e-34) / (9.1e-31 * 2e6) ≈ 3.64e-10 metros." },
-            // Bloque 6 (Heisenberg)
-            { id: "P13", nivel: 13, enunciado: "El Principio de Incertidumbre de Heisenberg implica que:", opcion_a: "Podemos medir con infinita precisión si usamos aparatos ópticos caros", opcion_b: "Es imposible conocer simultáneamente y con precisión absoluta la posición y el momento lineal", opcion_c: "La energía del universo no se conserva a escala microscópica", opcion_d: "Los electrones no tienen masa real", correcta: "B", explicacion: "Viene determinado por la cota fundamental delta(x)·delta(p) >= h / (4·pi)." }
+            { id: "P1", nivel: 1, enunciado: "¿Qué problema experimental no pudo resolver la física clásica a finales del siglo XIX?", opcion_a: "La interferencia luminosa", opcion_b: "La radiación del cuerpo negro y el efecto fotoeléctrico", opcion_c: "La propagación del sonido", opcion_d: "La descomposición prismática", correcta: "B", explicacion: "La física clásica no podía explicar los espectros del cuerpo negro ni la emisión de electrones por luz." },
+            { id: "P2", nivel: 2, enunciado: "Según Max Planck, la energía de un oscilador elemental está cuantizada de la forma:", opcion_a: "E = m·c^2", opcion_b: "E = n·h·f", opcion_c: "E = 1/2·k·x^2", opcion_d: "E = p^2 / (2m)", correcta: "B", explicacion: "Planck introdujo que la energía solo puede intercambiarse en múltiplos enteros de la constante h por la frecuencia f." },
+            { id: "P3", nivel: 3, enunciado: "Si la temperatura absoluta de un cuerpo negro se duplica, su potencia radiada total por unidad de área se multiplica por:", opcion_a: "2", opcion_b: "4", opcion_c: "8", opcion_d: "16", correcta: "D", explicacion: "Ley de Stefan-Boltzmann: la emisión es proporcional a T^4 (2^4 = 16)." },
+            { id: "P4", nivel: 4, enunciado: "¿Cómo denominaron los físicos a la predicción errónea de la física clásica en el ultravioleta?", opcion_a: "Catástrofe ultravioleta", opcion_b: "Apagón cuántico", opcion_c: "Disrupción de Wien", opcion_d: "Efecto Rayleigh", correcta: "A", explicacion: "La ley clásica de Rayleigh-Jeans predecía energía infinita a frecuencias ultravioletas." },
+            { id: "P5", nivel: 5, enunciado: "⚠️ Error típico PAU: Iluminar un metal con luz roja muy intensa pero de frecuencia inferior a la umbral produce:", opcion_a: "Electrones muy rápidos", opcion_b: "Electrones muy lentos", opcion_c: "Ninguna emisión de electrones", opcion_d: "Fusión inmediata del metal", correcta: "C", explicacion: "La intensidad luminosa no compensa la falta de frecuencia mínima requerida." },
+            { id: "P6", nivel: 6, enunciado: "En el efecto fotoeléctrico, los cuantos de luz propuestos por Einstein se denominan:", opcion_a: "Electrones", opcion_b: "Fotones", opcion_c: "Positrones", opcion_d: "Fonones", correcta: "B", explicacion: "Einstein explicó que la luz se comporta como un haz de corpúsculos energéticos llamados fotones." },
+            { id: "P7", nivel: 7, enunciado: "En la ecuación de Einstein para el efecto fotoeléctrico (h·f = W_0 + E_c), ¿qué representa W_0?", opcion_a: "El trabajo de extracción o energía mínima de ligadura", opcion_b: "La velocidad de salida", opcion_c: "La potencia de la bombilla", opcion_d: "La constante de Planck", correcta: "A", explicacion: "W_0 es la energía mínima necesaria para arrancar un electrón del metal." },
+            { id: "P8", nivel: 8, enunciado: "Los espectros de emisión discontinuos demuestran que los electrones en los átomos...", opcion_a: "Tienen energía continua", opcion_b: "Están en niveles energéticos cuantizados", opcion_c: "No tienen masa", opcion_d: "Giran a velocidad de la luz", correcta: "B", explicacion: "Las líneas discretas corresponden a saltos entre niveles de energía permitidos." },
+            { id: "P9", nivel: 9, enunciado: "El gran mérito del modelo de Bohr frente al de Rutherford fue evitar:", opcion_a: "El colapso del átomo por radiación síncrona del electrón acelerado", opcion_b: "Que el núcleo tuviera carga positiva", opcion_c: "Las leyes de Newton", opcion_d: "La existencia de neutrones", correcta: "A", explicacion: "Bohr postuló órbitas estacionarias donde el electrón no radia energía." },
+            { id: "P10", nivel: 10, enunciado: "En el modelo de Bohr, la condición de cuantización del momento angular se escribe como:", opcion_a: "m·v·r = n·h / (2·pi)", opcion_b: "E = m·c^2", opcion_c: "lambda = h/p", opcion_d: "F = G·m1·m2/r^2", correcta: "A", explicacion: "El momento angular orbital solo puede tomar valores discretos múltiplos de h / (2·pi)." },
+            { id: "P11", nivel: 11, enunciado: "La hipótesis de De Broglie afirma que toda partícula en movimiento lleva asociada una onda de longitud:", opcion_a: "lambda = h / (m·v)", opcion_b: "lambda = c / f", opcion_c: "lambda = m·v / h", opcion_d: "lambda = h·f", correcta: "A", explicacion: "Longitud de onda de De Broglie vincula momento lineal y propiedades ondulatorias." },
+            { id: "P12", nivel: 12, enunciado: "¿Qué fenómeno experimental confirmó la dualidad onda-corpúsculo predicha para los electrones?", opcion_a: "La difracción de electrones en cristales", opcion_b: "La caída libre en el vacío", opcion_c: "La ley de Ohm", opcion_d: "El efecto Joule", correcta: "A", explicacion: "Los experimentos de Davisson y Germer demostraron patrones de difracción con haces de electrones." },
+            { id: "P13", nivel: 13, enunciado: "El Principio de Incertidumbre de Heisenberg relaciona las indeterminaciones de:", opcion_a: "Posición y momento lineal (delta(x)·delta(p))", opcion_b: "Masa y temperatura", opcion_c: "Carga y voltaje", opcion_d: "Presión y volumen", correcta: "A", explicacion: "Establece un límite fundamental e ineludible en la precisión de medida simultánea." },
+            { id: "P14", nivel: 14, enunciado: "Filosóficamente, la mecánica cuántica rompe con el determinismo estricto de la física clásica introduciendo:", opcion_a: "El cálculo probabilístico", opcion_b: "La energía infinita", opcion_c: "La relatividad general", opcion_d: "La estática absoluta", correcta: "A", explicacion: "Los resultados microscópicos se describen mediante funciones de onda y probabilidades." }
         ];
 
         function loginStudent() {
@@ -192,7 +196,6 @@
             currentLevel = nivelId;
             activeQuestions = bancoPreguntas.filter(q => q.nivel === nivelId);
             if (activeQuestions.length === 0) {
-                // Si no hay pregunta exacta, generamos un test genérico basado en la lección
                 activeQuestions = [{
                     id: "GEN_" + nivelId,
                     nivel: nivelId,
